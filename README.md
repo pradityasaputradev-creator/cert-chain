@@ -7,7 +7,30 @@ Blockchain verifikasi ijazah antar perguruan tinggi, ditulis dengan Go.
 - Konsensus PBFT tiga fase: block sah jika disetujui 3 dari 4 kampus
 - Terbitkan, cabut, dan verifikasi ijazah (hanya hash yang disimpan di chain)
 
-## Menjalankan
+## Arsitektur
+```mermaid
+flowchart LR
+    U[Pengguna] -->|HTTP| N1[Kampus 1 - ketua]
+    N1 <-->|libp2p| N2[Kampus 2]
+    N1 <-->|libp2p| N3[Kampus 3]
+    N1 <-->|libp2p| N4[Kampus 4]
+    N2 <--> N3
+    N3 <--> N4
+    N2 <--> N4
+```
+
+## Menjalankan dengan Docker
+    $env:CERTCHAIN_API_KEY = "kunci-rahasia-kamu"
+    docker compose -f deployments/docker-compose.yml up -d
+    docker compose -f deployments/docker-compose.yml stop
+
+Setelah clone baru, jalankan dulu `go run ./cmd/cli` untuk membuat kunci, lalu
+salin ke volume Docker sebelum `up`:
+
+    docker compose -f deployments/docker-compose.yml create
+    1..4 | ForEach-Object { docker compose -f deployments/docker-compose.yml cp ".\data\node$_\." "node${_}:/app/data/node$_" }
+
+## Menjalankan tanpa Docker
     go run ./cmd/cli          # sekali saja: buat kunci dan genesis.json
     go run ./cmd/node -id 1   # ulangi untuk id 2, 3, 4 di terminal lain
 
