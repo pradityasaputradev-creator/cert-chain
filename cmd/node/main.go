@@ -1,16 +1,15 @@
 package main
 
 import (
-	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
-	"os/signal"
-	"time"
 
 	"cert-chain/internal/api"
 	"cert-chain/internal/core"
-	"cert-chain/internal/crypto"
 	"cert-chain/internal/storage"
 )
 
@@ -21,7 +20,21 @@ func main() {
 }
 
 func run() error {
-	store, err := storage.Open("data/node1")
+	id := flag.Int("id", 1, "nomor kampus (1-4)")
+	flag.Parse()
+
+	data, err := os.ReadFile("configs/genesis.json")
+	if err != nil {
+		return err
+	}
+	var genesis struct {
+		Validators [][]byte `json:"validators"`
+	}
+	if err := json.Unmarshal(data, &genesis); err != nil {
+		return err
+	}
+
+	store, err := storage.Open(fmt.Sprintf("data/node%d", *id))
 	if err != nil {
 		return err
 	}
@@ -31,11 +44,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	pub, err := crypto.PublicKeyBytes(&key.PublicKey)
-	if err != nil {
-		return err
-	}
-	chain, err := core.NewChain([][]byte{pub})
+	chain, err := core.NewChain(genesis.Validators)
 	if err != nil {
 		return err
 	}
@@ -44,24 +53,7 @@ func run() error {
 	}
 	chain.Save = store.SaveBlock
 
-	server := &http.Server{Addr: "127.0.0.1:8001", Handler: api.New(chain, key)}
-
-	// Ctrl+C: matikan server dengan rapi, lalu tutup database.
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		<-ctx.Done()
-		timeout, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		server.Shutdown(timeout)
-	}()
-
-	log.Printf("node jalan di http://localhost:8001 (%d block)", chain.Last().Index)
-	if err := server.ListenAndServe(); err != http.ErrServerClosed {
-		return err
-	}
-	<-done
-	return nil
+	addr := fmt.Sprintf("127.0.0.1:%d", 8000+*id)
+	log.Printf("kampus %d jalan di http://%s (%d block)", *id, addr, chain.Last().Index)
+	return http.ListenAndServe(addr, api.New(chain, key))
 }

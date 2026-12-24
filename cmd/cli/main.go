@@ -1,43 +1,50 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
-	"time"
+	"os"
 
-	"cert-chain/internal/core"
 	"cert-chain/internal/crypto"
+	"cert-chain/internal/storage"
 )
 
-func check(err error) {
+type Genesis struct {
+	Validators [][]byte `json:"validators"`
+}
+
+func publicKey(dir string) ([]byte, error) {
+	store, err := storage.Open(dir)
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
+	defer store.Close()
+
+	key, err := store.Key() // dibuat kalau belum ada
+	if err != nil {
+		return nil, err
+	}
+	return crypto.PublicKeyBytes(&key.PublicKey)
 }
 
 func main() {
-	key, err := crypto.GenerateKey()
-	check(err)
-	pub, err := crypto.PublicKeyBytes(&key.PublicKey)
-	check(err)
-	chain, err := core.NewChain([][]byte{pub})
-	check(err)
-
-	cert := crypto.Hash([]byte("Ijazah Budi, nomor acak 8F3K2"))
-
-	send := func(t core.TxType) {
-		tx := core.Transaction{Type: t, CertHash: cert, Timestamp: time.Now().Unix()}
-		check(tx.Sign(key))
-		last := chain.Last()
-		block, err := core.NewBlock(last.Index+1, last.Hash, []core.Transaction{tx})
-		check(err)
-		check(chain.AddBlock(block))
+	var genesis Genesis
+	for i := 1; i <= 4; i++ {
+		pub, err := publicKey(fmt.Sprintf("data/node%d", i))
+		if err != nil {
+			log.Fatal(err)
+		}
+		genesis.Validators = append(genesis.Validators, pub)
+		fmt.Printf("kampus %d terdaftar\n", i)
 	}
 
-	fmt.Println("Sebelum terbit:", chain.Status(cert))
-	send(core.TxIssue)
-	fmt.Println("Setelah terbit:", chain.Status(cert))
-	fmt.Println("Ijazah palsu  :", chain.Status(crypto.Hash([]byte("ijazah palsu"))))
-	send(core.TxRevoke)
-	fmt.Println("Setelah dicabut:", chain.Status(cert))
+	data, err := json.MarshalIndent(genesis, "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("configs/genesis.json", data, 0o644); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("configs/genesis.json dibuat")
 }
