@@ -46,13 +46,17 @@ func (e *Engine) SetSender(send func(Message)) {
 	e.send = send
 }
 
-// Issue dipakai API: usulkan ijazah lalu tunggu sampai disepakati.
-func (e *Engine) Issue(certHash string) error {
-	if err := e.propose(certHash); err != nil {
+// Submit dipakai API: usulkan ISSUE/REVOKE lalu tunggu sampai disepakati.
+func (e *Engine) Submit(txType core.TxType, certHash string) error {
+	if err := e.propose(txType, certHash); err != nil {
 		return err
 	}
+	want := "valid"
+	if txType == core.TxRevoke {
+		want = "dicabut"
+	}
 	for i := 0; i < 100; i++ {
-		if e.chain.Status(certHash) == "valid" {
+		if e.chain.Status(certHash) == want {
 			return nil
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -60,18 +64,18 @@ func (e *Engine) Issue(certHash string) error {
 	return errors.New("belum mencapai 3 suara, usulan masih menunggu")
 }
 
-func (e *Engine) propose(certHash string) error {
+func (e *Engine) propose(txType core.TxType, certHash string) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.reset()
 
 	if e.id != leader {
-		return errors.New("sementara hanya kampus 1 (ketua) yang bisa menerbitkan")
+		return errors.New("sementara hanya kampus 1 (ketua) yang bisa menerbitkan atau mencabut")
 	}
 	if e.proposal != nil {
 		return errors.New("masih ada usulan yang menunggu suara")
 	}
-	tx := core.Transaction{Type: core.TxIssue, CertHash: certHash, Timestamp: time.Now().Unix()}
+	tx := core.Transaction{Type: txType, CertHash: certHash, Timestamp: time.Now().Unix()}
 	if err := tx.Sign(e.key); err != nil {
 		return err
 	}

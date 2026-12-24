@@ -9,22 +9,26 @@ import (
 	"cert-chain/internal/crypto"
 )
 
-// New membuat API. issue menjalankan konsensus untuk satu hash ijazah.
-func New(chain *core.Chain, issue func(certHash string) error) http.Handler {
+// New membuat API. submit menjalankan konsensus untuk satu transaksi.
+func New(chain *core.Chain, submit func(core.TxType, string) error) http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("POST /issue", func(w http.ResponseWriter, r *http.Request) {
-		hash, err := fileHash(w, r)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
+	handle := func(txType core.TxType, done string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			hash, err := fileHash(w, r)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			if err := submit(txType, hash); err != nil {
+				http.Error(w, err.Error(), http.StatusConflict)
+				return
+			}
+			fmt.Fprintln(w, done, hash)
 		}
-		if err := issue(hash); err != nil {
-			http.Error(w, err.Error(), http.StatusConflict)
-			return
-		}
-		fmt.Fprintln(w, "diterbitkan:", hash)
-	})
+	}
+	mux.HandleFunc("POST /issue", handle(core.TxIssue, "diterbitkan:"))
+	mux.HandleFunc("POST /revoke", handle(core.TxRevoke, "dicabut:"))
 
 	mux.HandleFunc("POST /verify", func(w http.ResponseWriter, r *http.Request) {
 		hash, err := fileHash(w, r)

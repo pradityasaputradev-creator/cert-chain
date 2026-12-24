@@ -36,7 +36,7 @@ func run(t *testing.T, dead map[int]bool) []string {
 		chains, engines = append(chains, c), append(engines, e)
 	}
 	cert := crypto.Hash([]byte("ijazah"))
-	if err := engines[0].propose(cert); err != nil {
+	if err := engines[0].propose(core.TxIssue, cert); err != nil {
 		t.Fatal(err)
 	}
 	for len(queue) > 0 {
