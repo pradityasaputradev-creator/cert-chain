@@ -64,5 +64,5 @@ func run() error {
 
 	addr := fmt.Sprintf("127.0.0.1:%d", 8000+*id)
 	log.Printf("kampus %d jalan di http://%s (%d block)", *id, addr, chain.Last().Index)
-	return http.ListenAndServe(addr, api.New(chain, engine.Submit))
+	return http.ListenAndServe(addr, api.New(chain, engine.Submit, os.Getenv("CERTCHAIN_API_KEY")))
 }

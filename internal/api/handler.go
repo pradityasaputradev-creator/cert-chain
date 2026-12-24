@@ -1,6 +1,7 @@
 package api
 
 import (
+	"crypto/subtle"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,11 +11,17 @@ import (
 )
 
 // New membuat API. submit menjalankan konsensus untuk satu transaksi.
-func New(chain *core.Chain, submit func(core.TxType, string) error) http.Handler {
+func New(chain *core.Chain, submit func(core.TxType, string) error, apiKey string) http.Handler {
 	mux := http.NewServeMux()
 
 	handle := func(txType core.TxType, done string) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
+			// Kalau apiKey belum diatur, semua permintaan ditolak.
+			got := []byte(r.Header.Get("X-API-Key"))
+			if apiKey == "" || subtle.ConstantTimeCompare(got, []byte(apiKey)) != 1 {
+				http.Error(w, "API key salah atau belum diisi", http.StatusUnauthorized)
+				return
+			}
 			hash, err := fileHash(w, r)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusBadRequest)

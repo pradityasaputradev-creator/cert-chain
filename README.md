@@ -13,10 +13,13 @@ Blockchain verifikasi ijazah antar perguruan tinggi, ditulis dengan Go.
 
 Halaman verifikasi: http://localhost:8001
 
-    curl.exe -F "file=@ijazah.pdf" http://localhost:8001/issue
-    curl.exe -F "file=@ijazah.pdf" http://localhost:8001/revoke
+Terbitkan dan cabut butuh API key. Atur sebelum menyalakan node 1:
+
+    $env:CERTCHAIN_API_KEY = "kunci-rahasia-kamu"
+    curl.exe -H "X-API-Key: $env:CERTCHAIN_API_KEY" -F "file=@ijazah.pdf" http://localhost:8001/issue
+    curl.exe -H "X-API-Key: $env:CERTCHAIN_API_KEY" -F "file=@ijazah.pdf" http://localhost:8001/revoke
 
 ## Keterbatasan
 - Ketua tetap (kampus 1), belum ada view change
-- /issue dan /revoke belum memakai autentikasi
+- Autentikasi hanya satu API key bersama, tanpa HTTPS
 - Semua node berjalan di satu komputer (127.0.0.1)
