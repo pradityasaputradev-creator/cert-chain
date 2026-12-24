@@ -10,6 +10,7 @@ import (
 
 	"cert-chain/internal/api"
 	"cert-chain/internal/core"
+	"cert-chain/internal/network"
 	"cert-chain/internal/storage"
 )
 
@@ -52,6 +53,12 @@ func run() error {
 		return err
 	}
 	chain.Save = store.SaveBlock
+
+	host, err := network.Start(*id, key, genesis.Validators, chain)
+	if err != nil {
+		return err
+	}
+	defer host.Close()
 
 	addr := fmt.Sprintf("127.0.0.1:%d", 8000+*id)
 	log.Printf("kampus %d jalan di http://%s (%d block)", *id, addr, chain.Last().Index)
