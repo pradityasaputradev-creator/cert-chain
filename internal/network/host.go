@@ -19,14 +19,18 @@ import (
 	"github.com/libp2p/go-libp2p/core/peerstore"
 	"github.com/multiformats/go-multiaddr"
 
+	"cert-chain/internal/consensus/pbft"
 	"cert-chain/internal/core"
 )
 
-const syncProtocol = "/certchain/sync/1.0"
+const (
+	syncProtocol = "/certchain/sync/1.0"
+	pbftProtocol = "/certchain/pbft/1.0"
+)
 
 // Start menyalakan node P2P di port 9000+id, lalu rutin menarik
 // block baru dari kampus lain.
-func Start(id int, key *ecdsa.PrivateKey, validators [][]byte, chain *core.Chain) (host.Host, error) {
+func Start(id int, key *ecdsa.PrivateKey, validators [][]byte, chain *core.Chain, engine *pbft.Engine) (host.Host, error) {
 	priv, _, err := p2pcrypto.ECDSAKeyPairFromKey(key)
 	if err != nil {
 		return nil, err
@@ -70,8 +74,23 @@ func Start(id int, key *ecdsa.PrivateKey, validators [][]byte, chain *core.Chain
 		peers = append(peers, pid)
 	}
 
+	h.SetStreamHandler(pbftProtocol, func(s network.Stream) {
+		defer s.Close()
+		s.SetDeadline(time.Now().Add(5 * time.Second))
+		var m pbft.Message
+		if err := json.NewDecoder(io.LimitReader(s, 1<<20)).Decode(&m); err == nil {
+			engine.Handle(m)
+		}
+	})
+	engine.SetSender(func(m pbft.Message) {
+		for _, pid := range peers {
+			go send(h, pid, m)
+		}
+	})
+
 	go func() {
 		for range time.Tick(2 * time.Second) {
+			engine.Retransmit()
 			for _, pid := range peers {
 				pull(h, pid, chain)
 			}
@@ -123,4 +142,16 @@ func pull(h host.Host, pid peer.ID, chain *core.Chain) {
 		}
 		log.Printf("block %d diterima dari kampus lain", b.Index)
 	}
+}
+
+func send(h host.Host, pid peer.ID, m pbft.Message) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	s, err := h.NewStream(ctx, pid, pbftProtocol)
+	if err != nil {
+		return // kampus itu sedang mati
+	}
+	defer s.Close()
+	s.SetDeadline(time.Now().Add(5 * time.Second))
+	json.NewEncoder(s).Encode(m)
 }

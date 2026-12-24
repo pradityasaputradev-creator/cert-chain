@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"cert-chain/internal/api"
+	"cert-chain/internal/consensus/pbft"
 	"cert-chain/internal/core"
 	"cert-chain/internal/network"
 	"cert-chain/internal/storage"
@@ -54,7 +55,8 @@ func run() error {
 	}
 	chain.Save = store.SaveBlock
 
-	host, err := network.Start(*id, key, genesis.Validators, chain)
+	engine := pbft.New(*id, key, genesis.Validators, chain)
+	host, err := network.Start(*id, key, genesis.Validators, chain, engine)
 	if err != nil {
 		return err
 	}
@@ -62,5 +64,5 @@ func run() error {
 
 	addr := fmt.Sprintf("127.0.0.1:%d", 8000+*id)
 	log.Printf("kampus %d jalan di http://%s (%d block)", *id, addr, chain.Last().Index)
-	return http.ListenAndServe(addr, api.New(chain, key))
+	return http.ListenAndServe(addr, api.New(chain, engine.Issue))
 }

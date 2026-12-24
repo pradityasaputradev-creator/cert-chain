@@ -14,6 +14,14 @@ type Block struct {
 	PrevHash     string        `json:"prev_hash"`
 	Transactions []Transaction `json:"transactions"`
 	Hash         string        `json:"hash"`
+	// Commits: bukti persetujuan kampus, tidak ikut di-hash.
+	Commits []Vote `json:"commits,omitempty"`
+}
+
+// Vote adalah tanda tangan commit dari satu kampus.
+type Vote struct {
+	Sender    int    `json:"sender"`
+	Signature []byte `json:"signature"`
 }
 
 func NewBlock(index uint64, prevHash string, txs []Transaction) (Block, error) {
@@ -25,6 +33,7 @@ func NewBlock(index uint64, prevHash string, txs []Transaction) (Block, error) {
 
 func (b Block) computeHash() (string, error) {
 	b.Hash = ""
+	b.Commits = nil
 	data, err := json.Marshal(b)
 	if err != nil {
 		return "", err

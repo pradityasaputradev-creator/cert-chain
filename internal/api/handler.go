@@ -1,19 +1,16 @@
 package api
 
 import (
-	"crypto/ecdsa"
 	"fmt"
 	"io"
 	"net/http"
-	"sync"
-	"time"
 
 	"cert-chain/internal/core"
 	"cert-chain/internal/crypto"
 )
 
-func New(chain *core.Chain, key *ecdsa.PrivateKey) http.Handler {
-	var mu sync.Mutex
+// New membuat API. issue menjalankan konsensus untuk satu hash ijazah.
+func New(chain *core.Chain, issue func(certHash string) error) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /issue", func(w http.ResponseWriter, r *http.Request) {
@@ -22,20 +19,7 @@ func New(chain *core.Chain, key *ecdsa.PrivateKey) http.Handler {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		mu.Lock()
-		defer mu.Unlock()
-
-		tx := core.Transaction{Type: core.TxIssue, CertHash: hash, Timestamp: time.Now().Unix()}
-		if err := tx.Sign(key); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		last := chain.Last()
-		block, err := core.NewBlock(last.Index+1, last.Hash, []core.Transaction{tx})
-		if err == nil {
-			err = chain.AddBlock(block)
-		}
-		if err != nil {
+		if err := issue(hash); err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
 		}
