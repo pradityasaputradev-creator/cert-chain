@@ -27,6 +27,10 @@ func New(chain *core.Chain, submit func(core.TxType, string) error) http.Handler
 			fmt.Fprintln(w, done, hash)
 		}
 	}
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		io.WriteString(w, page)
+	})
 	mux.HandleFunc("POST /issue", handle(core.TxIssue, "diterbitkan:"))
 	mux.HandleFunc("POST /revoke", handle(core.TxRevoke, "dicabut:"))
 
