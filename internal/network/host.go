@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
 	"time"
 
 	"github.com/libp2p/go-libp2p"
@@ -35,9 +36,15 @@ func Start(id int, key *ecdsa.PrivateKey, validators [][]byte, chain *core.Chain
 	if err != nil {
 		return nil, err
 	}
+	// Di Docker tiap kampus punya alamat sendiri (node1, node2, ...).
+	docker := os.Getenv("CERTCHAIN_DOCKER") == "1"
+	listen := "127.0.0.1"
+	if docker {
+		listen = "0.0.0.0"
+	}
 	h, err := libp2p.New(
 		libp2p.Identity(priv),
-		libp2p.ListenAddrStrings(fmt.Sprintf("/ip4/127.0.0.1/tcp/%d", 9000+id)),
+		libp2p.ListenAddrStrings(fmt.Sprintf("/ip4/%s/tcp/%d", listen, 9000+id)),
 	)
 	if err != nil {
 		return nil, err
@@ -65,7 +72,11 @@ func Start(id int, key *ecdsa.PrivateKey, validators [][]byte, chain *core.Chain
 			h.Close()
 			return nil, err
 		}
-		addr, err := multiaddr.NewMultiaddr(fmt.Sprintf("/ip4/127.0.0.1/tcp/%d", 9001+i))
+		target := fmt.Sprintf("/ip4/127.0.0.1/tcp/%d", 9001+i)
+		if docker {
+			target = fmt.Sprintf("/dns4/node%d/tcp/%d", i+1, 9001+i)
+		}
+		addr, err := multiaddr.NewMultiaddr(target)
 		if err != nil {
 			h.Close()
 			return nil, err

@@ -1,0 +1,35 @@
+name: cert-chain
+
+services:
+  node1:
+    build: ..
+    image: cert-chain
+    command: ["-id", "1"]
+    ports: ["127.0.0.1:8001:8001"]
+    volumes: ["node1:/app/data/node1"]
+    environment:
+      CERTCHAIN_API_KEY: ${CERTCHAIN_API_KEY:-}
+  node2:
+    build: ..
+    image: cert-chain
+    command: ["-id", "2"]
+    ports: ["127.0.0.1:8002:8002"]
+    volumes: ["node2:/app/data/node2"]
+  node3:
+    build: ..
+    image: cert-chain
+    command: ["-id", "3"]
+    ports: ["127.0.0.1:8003:8003"]
+    volumes: ["node3:/app/data/node3"]
+  node4:
+    build: ..
+    image: cert-chain
+    command: ["-id", "4"]
+    ports: ["127.0.0.1:8004:8004"]
+    volumes: ["node4:/app/data/node4"]
+
+volumes:
+  node1:
+  node2:
+  node3:
+  node4:
