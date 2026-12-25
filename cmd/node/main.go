@@ -1,12 +1,16 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"cert-chain/internal/api"
 	"cert-chain/internal/consensus/pbft"
@@ -68,5 +72,25 @@ func run() error {
 	if os.Getenv("CERTCHAIN_DOCKER") == "1" {
 		listen = fmt.Sprintf("0.0.0.0:%d", 8000+*id)
 	}
-	return http.ListenAndServe(listen, api.New(chain, engine.Submit, os.Getenv("CERTCHAIN_API_KEY")))
+	server := &http.Server{Addr: listen, Handler: api.New(chain, engine.Submit, os.Getenv("CERTCHAIN_API_KEY"))}
+
+	// Ctrl+C atau "docker stop": hentikan server, lalu database ditutup.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		<-ctx.Done()
+		timeout, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := server.Shutdown(timeout); err != nil {
+			server.Close()
+		}
+	}()
+	if err := server.ListenAndServe(); err != http.ErrServerClosed {
+		return err
+	}
+	<-done
+	log.Printf("kampus %d berhenti dengan rapi", *id)
+	return nil
 }
