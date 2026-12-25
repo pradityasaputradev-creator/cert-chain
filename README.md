@@ -48,3 +48,8 @@ Terbitkan dan cabut butuh API key. Atur sebelum menyalakan node 1:
 - Suara konsensus belum disimpan ke disk, jadi belum aman kalau node restart di tengah ronde
 - Autentikasi hanya satu API key bersama, tanpa HTTPS
 - Semua node berjalan di satu komputer (127.0.0.1)
+
+## Tampilan
+![Valid](docs/valid.png)
+![Dicabut](docs/dicabut.png)
+![Tidak ditemukan](docs/tidak-ditemukan.png)
