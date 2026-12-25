@@ -1,5 +1,7 @@
 # CertChain
 
+> ⛓️ CertChain: on-chain academic certificate verification, built from scratch in Go. Features PBFT consensus with view change, libp2p networking, ECDSA signatures, and a 4-node Docker Compose setup. A learning project.
+
 Blockchain verifikasi ijazah antar perguruan tinggi, ditulis dengan Go.
 
 ## Fitur
