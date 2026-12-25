@@ -34,10 +34,15 @@ func New(chain *core.Chain, submit func(core.TxType, string) error, apiKey strin
 			fmt.Fprintln(w, done, hash)
 		}
 	}
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		io.WriteString(w, page)
-	})
+	html := func(body string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("X-Frame-Options", "DENY")
+			io.WriteString(w, body)
+		}
+	}
+	mux.HandleFunc("GET /{$}", html(page))
+	mux.HandleFunc("GET /admin", html(adminPage))
 	mux.HandleFunc("POST /issue", handle(core.TxIssue, "diterbitkan:"))
 	mux.HandleFunc("POST /revoke", handle(core.TxRevoke, "dicabut:"))
 

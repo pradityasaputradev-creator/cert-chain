@@ -34,7 +34,8 @@ salin ke volume Docker sebelum `up`:
     go run ./cmd/cli          # sekali saja: buat kunci dan genesis.json
     go run ./cmd/node -id 1   # ulangi untuk id 2, 3, 4 di terminal lain
 
-Halaman verifikasi: http://localhost:8001
+Halaman verifikasi: http://localhost:8001\
+Halaman admin (butuh API key): http://localhost:8001/admin
 
 Terbitkan dan cabut butuh API key. Atur sebelum menyalakan node 1:
 
