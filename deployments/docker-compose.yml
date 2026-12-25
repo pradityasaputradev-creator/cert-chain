@@ -15,18 +15,24 @@ services:
     command: ["-id", "2"]
     ports: ["127.0.0.1:8002:8002"]
     volumes: ["node2:/app/data/node2"]
+    environment:
+      CERTCHAIN_API_KEY: ${CERTCHAIN_API_KEY:-}
   node3:
     build: ..
     image: cert-chain
     command: ["-id", "3"]
     ports: ["127.0.0.1:8003:8003"]
     volumes: ["node3:/app/data/node3"]
+    environment:
+      CERTCHAIN_API_KEY: ${CERTCHAIN_API_KEY:-}
   node4:
     build: ..
     image: cert-chain
     command: ["-id", "4"]
     ports: ["127.0.0.1:8004:8004"]
     volumes: ["node4:/app/data/node4"]
+    environment:
+      CERTCHAIN_API_KEY: ${CERTCHAIN_API_KEY:-}
 
 volumes:
   node1:

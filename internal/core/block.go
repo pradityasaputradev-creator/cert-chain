@@ -21,6 +21,7 @@ type Block struct {
 // Vote adalah tanda tangan commit dari satu kampus.
 type Vote struct {
 	Sender    int    `json:"sender"`
+	View      uint64 `json:"view,omitempty"`
 	Signature []byte `json:"signature"`
 }
 

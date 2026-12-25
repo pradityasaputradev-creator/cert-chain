@@ -101,7 +101,7 @@ func Start(id int, key *ecdsa.PrivateKey, validators [][]byte, chain *core.Chain
 
 	go func() {
 		for range time.Tick(2 * time.Second) {
-			engine.Retransmit()
+			engine.Tick()
 			for _, pid := range peers {
 				pull(h, pid, chain)
 			}
