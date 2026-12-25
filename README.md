@@ -43,6 +43,7 @@ Terbitkan dan cabut butuh API key. Atur sebelum menyalakan node 1:
     curl.exe -H "X-API-Key: $env:CERTCHAIN_API_KEY" -F "file=@ijazah.pdf" http://localhost:8001/revoke
 
 ## Keterbatasan
-- Ketua tetap (kampus 1), belum ada view change
+- View change: ketua diganti otomatis; selama ketua mati tiap transaksi menunggu sekitar 8 detik
+- Suara konsensus belum disimpan ke disk, jadi belum aman kalau node restart di tengah ronde
 - Autentikasi hanya satu API key bersama, tanpa HTTPS
 - Semua node berjalan di satu komputer (127.0.0.1)
