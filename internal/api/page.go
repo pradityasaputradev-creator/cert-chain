@@ -14,7 +14,7 @@ input,button{width:100%;box-sizing:border-box;margin:8px 0;padding:12px;font-siz
 button{background:#1d4ed8;color:#fff;border:0;cursor:pointer}
 button.bahaya{background:#b91c1c}
 button:disabled{opacity:.5}
-#hasil{margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;color:#fff;overflow-wrap:anywhere}
+#hasil{margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;color:#fff;overflow-wrap:anywhere;white-space:pre-line}
 #hasil:not(:empty){padding:16px}
 a{color:#1d4ed8}
 </style>
@@ -53,6 +53,7 @@ async function kirim(url, headers) {
 const page = head + `<p>Upload file ijazah untuk mengecek keasliannya.</p>
 <form id="form">
 <input type="file" name="file" required>
+<input type="text" name="kode" placeholder="Kode verifikasi (jika ada)" autocomplete="off">
 <button>Verifikasi</button>
 </form>
 ` + script + `<script>
@@ -65,6 +66,7 @@ const adminPage = head + `<p>Terbitkan atau cabut ijazah. Pencabutan hanya bisa 
 <form id="form">
 <input type="password" id="kunci" placeholder="API key" autocomplete="off" required>
 <input type="file" name="file" required>
+<input type="text" name="kode" placeholder="Kode verifikasi (jika ada)" autocomplete="off">
 <button type="button" id="terbit">Terbitkan</button>
 <button type="button" id="cabut" class="bahaya">Cabut ijazah</button>
 </form>
