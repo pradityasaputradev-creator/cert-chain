@@ -58,3 +58,10 @@ Terbitkan dan cabut butuh API key. Atur sebelum menyalakan node 1:
 ![Valid](docs/valid.png)
 ![Dicabut](docs/dicabut.png)
 ![Tidak ditemukan](docs/tidak-ditemukan.png)
+
+## Kode verifikasi
+Saat diterbitkan, tiap ijazah mendapat salt acak yang ditampilkan sebagai **kode verifikasi**.
+Verifikasi dan pencabutan butuh file ijazah beserta kodenya:
+
+    curl.exe -F "file=@ijazah.pdf" -F "kode=KODE" http://localhost:8001/verify
+    curl.exe -H "X-API-Key: $env:CERTCHAIN_API_KEY" -F "file=@ijazah.pdf" -F "kode=KODE" http://localhost:8001/revoke
