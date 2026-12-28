@@ -8,6 +8,13 @@ Blockchain verifikasi ijazah antar perguruan tinggi, ditulis dengan Go.
 - Tanda tangan ECDSA, penyimpanan BadgerDB, jaringan libp2p
 - Konsensus PBFT tiga fase: block sah jika disetujui 3 dari 4 kampus
 - Terbitkan, cabut, dan verifikasi ijazah (hanya hash yang disimpan di chain)
+- View change: ketua diganti otomatis kalau tidak merespons
+- Salt acak per ijazah dengan kode verifikasi (HMAC-SHA256)
+- Aturan cabut dan penolakan replay dicek di setiap node
+- Halaman verifikasi dan halaman admin di browser
+- API key untuk terbitkan dan cabut
+- Docker Compose untuk 4 node, mati dengan rapi
+- Tes otomatis (termasuk ketua mati dan ketua curang) lewat GitHub Actions
 
 ## Arsitektur
 ```mermaid
